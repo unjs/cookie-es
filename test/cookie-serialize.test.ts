@@ -275,11 +275,28 @@ describe("serialize(name, value, options)", () => {
     it("should validate __Secure- prefix case-insensitively", () => {
       expect(() => serialize("__secure-SID", "abc123")).toThrow();
     });
+
+    it("should throw when cookie name is exactly __Secure- without Secure flag", () => {
+      expect(() => serialize("__Secure-", "x")).toThrow();
+      expect(() => serialize("__Secure-", "x", { secure: true })).not.toThrow();
+    });
   });
 
   describe("__Host- prefix validation (RFC 6265bis)", () => {
     it("should throw when serializing __Host- cookie without Secure flag", () => {
       expect(() => serialize("__Host-SID", "abc123", { path: "/" })).toThrow();
+      expect(() => serialize("__Host-a", "x", { path: "/" })).toThrow();
+      expect(() => serialize("__Host-", "x", { path: "/" })).toThrow();
+    });
+
+    it("should throw when cookie name is exactly __Host- with missing Path=/ or with Domain", () => {
+      expect(() => serialize("__Host-", "x", { secure: true })).toThrow();
+      expect(() =>
+        serialize("__Host-", "x", { secure: true, domain: "a.example" }),
+      ).toThrow();
+      expect(() =>
+        serialize("__Host-", "x", { secure: true, path: "/" }),
+      ).not.toThrow();
     });
 
     it("should throw when serializing __Host- cookie without Path=/", () => {
