@@ -275,6 +275,10 @@ describe("serialize(name, value, options)", () => {
     it("should validate __Secure- prefix case-insensitively", () => {
       expect(() => serialize("__secure-SID", "abc123")).toThrow();
     });
+
+    it("should throw when the name is exactly __Secure- without Secure flag", () => {
+      expect(() => serialize("__Secure-", "abc123")).toThrow();
+    });
   });
 
   describe("__Host- prefix validation (RFC 6265bis)", () => {
@@ -302,6 +306,20 @@ describe("serialize(name, value, options)", () => {
 
     it("should validate __Host- prefix case-insensitively", () => {
       expect(() => serialize("__host-SID", "abc123")).toThrow();
+    });
+
+    it("should throw when the name is exactly __Host- without Secure flag", () => {
+      expect(() => serialize("__Host-", "abc123", { path: "/" })).toThrow();
+    });
+
+    it("should throw when the name is exactly __Host- with Domain", () => {
+      expect(() =>
+        serialize("__Host-", "abc123", {
+          secure: true,
+          path: "/",
+          domain: "example.com",
+        }),
+      ).toThrow();
     });
   });
 });
