@@ -275,6 +275,13 @@ describe("serialize(name, value, options)", () => {
     it("should validate __Secure- prefix case-insensitively", () => {
       expect(() => serialize("__secure-SID", "abc123")).toThrow();
     });
+
+    it("should validate a name that is exactly the __Secure- prefix", () => {
+      expect(() => serialize("__Secure-", "abc123")).toThrow(/must have the Secure attribute/);
+      expect(serialize("__Secure-", "abc123", { secure: true })).toBe(
+        "__Secure-=abc123; Secure",
+      );
+    });
   });
 
   describe("__Host- prefix validation (RFC 6265bis)", () => {
@@ -302,6 +309,18 @@ describe("serialize(name, value, options)", () => {
 
     it("should validate __Host- prefix case-insensitively", () => {
       expect(() => serialize("__host-SID", "abc123")).toThrow();
+    });
+
+    it("should validate a name that is exactly the __Host- prefix", () => {
+      expect(() => serialize("__Host-", "abc123", { path: "/" })).toThrow(
+        /must have the Secure attribute/,
+      );
+      expect(() =>
+        serialize("__Host-", "abc123", { secure: true, path: "/", domain: "example.com" }),
+      ).toThrow(/must not have a Domain attribute/);
+      expect(serialize("__Host-", "abc123", { secure: true, path: "/" })).toBe(
+        "__Host-=abc123; Path=/; Secure",
+      );
     });
   });
 });
