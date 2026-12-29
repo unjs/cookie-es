@@ -321,6 +321,10 @@ describe("stringifyCookie(cookies)", () => {
 
   it("should skip undefined values", () => {
     expect(stringifyCookie({ foo: "bar", baz: undefined as unknown as string })).toBe("foo=bar");
+    expect(stringifyCookie({ foo: undefined as unknown as string, bar: "baz" })).toBe("bar=baz");
+    expect(
+      stringifyCookie({ foo: "bar", baz: undefined as unknown as string, qux: "quux" }),
+    ).toBe("foo=bar; qux=quux");
   });
 
   it("should return empty string for empty object", () => {
